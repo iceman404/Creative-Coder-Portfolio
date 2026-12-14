@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script>(function(){try{var t=localStorage.getItem('iceman404-theme');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
   <title>KV Budget — Every KV block you cache wears out a road | John Subba</title>
   <meta name="description" content="KV Budget is a write-endurance policy study for agentic KV caches: event-driven replay of AgentX and kvlab traces, a 12–23% oracle write gap, and a real 4-bit HIP/CUDA data path.">
   <meta name="author" content="John Subba">
@@ -90,7 +89,7 @@
     }
 
     *{margin:0;padding:0;box-sizing:border-box}
-    html{scroll-behavior:smooth;scroll-padding-top:96px}
+    html{scroll-behavior:smooth;scroll-padding-top:32px}
     body{
       font-family:'Inter',sans-serif;
       background:var(--bg);
@@ -119,32 +118,15 @@
     .reading-progress{position:fixed;top:0;left:0;width:100%;height:2px;z-index:1100;pointer-events:none}
     .reading-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--grad-b));transition:width .1s linear}
 
-    /* Shared site navigation */
-    .site-nav{position:fixed;top:0;left:0;width:100%;z-index:1000;background:rgba(var(--bg-rgb),.95);backdrop-filter:blur(20px);border-bottom:1px solid rgba(var(--accent-rgb),.3);box-shadow:0 4px 30px rgba(var(--shadow-rgb),.5)}
-    .site-nav .nav-inner{max-width:1400px;margin:0 auto;padding:14px 40px;display:flex;justify-content:space-between;align-items:center;gap:20px}
-    .nav-logo{font-family:var(--display);font-weight:700;font-size:24px;letter-spacing:1px;color:var(--accent);text-decoration:none}
-    .nav-links{display:flex;gap:26px;list-style:none;align-items:center;flex-wrap:wrap}
-    .nav-links li{list-style:none;margin:0;padding:0}
-    .nav-links a{color:var(--text);text-decoration:none;font-family:var(--display);font-size:14px;font-weight:700;letter-spacing:1px;transition:color .3s ease}
-    .nav-links a:hover,.nav-links a:focus-visible{color:var(--accent)}
-    .nav-links a.nav-resume{border:2px solid rgba(var(--accent-rgb),.5);background:linear-gradient(135deg,var(--accent-deep),var(--accent-strong));color:var(--on-accent);padding:6px 14px;border-radius:8px}
-    .nav-links a.nav-resume:hover{background:linear-gradient(135deg,var(--accent-strong),var(--accent));color:var(--on-accent)}
-    .theme-toggle{background:transparent;border:2px solid rgba(var(--accent-rgb),.5);color:var(--accent);width:38px;height:38px;border-radius:10px;cursor:pointer;font-size:15px;transition:all .3s ease;display:inline-flex;align-items:center;justify-content:center;margin-left:6px}
-    .theme-toggle:hover{background:rgba(var(--accent-rgb),.15);border-color:var(--accent);transform:translateY(-2px)}
     @media(max-width:768px){
-      body{padding-top:148px}
-      .site-nav .nav-inner{padding:11px 16px;flex-direction:column;gap:9px}
-      .nav-links{gap:8px 13px;justify-content:center}
-      .nav-links a{font-size:11.5px}
-      .theme-toggle{width:34px;height:34px}
-      html{scroll-padding-top:170px}
+      html{scroll-padding-top:24px}
       .hero{padding-top:28px}
     }
 
     a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
 
     /* Hero */
-    .hero{position:relative;z-index:1;padding:64px 24px 54px}
+    .hero{position:relative;z-index:1;padding:48px 24px 54px}
     .hero-inner{max-width:1120px;margin:0 auto}
     .breadcrumb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-family:var(--mono);font-size:11.5px;color:var(--text-dim);margin-bottom:48px}
     .breadcrumb a{color:var(--text-dim);text-decoration:none;transition:color .2s ease}
@@ -176,7 +158,7 @@
 
     /* Article grid + TOC */
     .article-shell{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:6px 24px 96px;display:grid;grid-template-columns:190px minmax(0,780px);gap:62px;justify-content:center;align-items:start}
-    .toc{position:sticky;top:96px;padding-top:8px}
+    .toc{position:sticky;top:28px;padding-top:8px}
     .toc-label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--text-dim);margin-bottom:14px}
     .toc a{display:block;padding:7px 0 7px 14px;border-left:1px solid var(--line);color:var(--text-dim);text-decoration:none;font-size:12.5px;line-height:1.45;transition:all .2s ease}
     .toc a:hover,.toc a.active{color:var(--accent);border-color:var(--accent)}
@@ -331,28 +313,11 @@
     .footer-copy{width:100%;font-size:11.5px;color:var(--text-dim);opacity:.75;border-top:1px solid var(--line);padding-top:17px}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
   </style>
-  <script defer src="js/site-common.js?v=2"></script>
 </head>
 <body>
   <div class="background-grid"></div>
   <div class="ambient" aria-hidden="true"></div>
   <div class="reading-progress" aria-hidden="true"><span id="reading-progress"></span></div>
-
-  <nav class="site-nav" aria-label="Main navigation">
-    <div class="nav-inner">
-      <a class="nav-logo" href="/">ICEMAN404</a>
-      <ul class="nav-links">
-        <li><a href="/">Home</a></li>
-        <li><a href="/bio">Bio</a></li>
-        <li><a href="/skills">Skills</a></li>
-        <li><a href="/gpu-playground">GPU Lab</a></li>
-        <li><a href="/webgpu-labs">WebGPU Labs</a></li>
-        <li><a href="/contacts">Contact</a></li>
-        <li><a href="/resume/John-Resume.pdf" class="nav-resume" download>R&#233;sum&#233;</a></li>
-        <li><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch theme"><i class="fas fa-moon" aria-hidden="true"></i></button></li>
-      </ul>
-    </div>
-  </nav>
 
   <main>
     <header class="hero">
