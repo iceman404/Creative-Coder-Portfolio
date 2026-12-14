@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>(function(){try{var t=localStorage.getItem('iceman404-theme');document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+  <title>KV Budget — Every KV block you cache wears out a road | John Subba</title>
+  <meta name="description" content="KV Budget is a write-endurance policy study for agentic KV caches: event-driven replay of AgentX and kvlab traces, a 12–23% oracle write gap, and a real 4-bit HIP/CUDA data path.">
+  <meta name="author" content="John Subba">
+  <meta name="last-modified" content="2026-12-15">
+  <link rel="canonical" href="https://www.iceman404.com/project-html-files/kv-budget">
+
+  <!-- Favicons / manifest -->
+  <link rel="apple-touch-icon" sizes="180x180" href="../images/favicon/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon/favicon-16x16.png">
+  <link rel="manifest" href="/site.webmanifest">
+
+  <!-- Social sharing -->
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.iceman404.com/project-html-files/kv-budget">
+  <meta property="og:title" content="KV Budget — Every KV block you cache wears out a road">
+  <meta property="og:description" content="A write-endurance policy study for agentic KV caches. Real traces, event-driven concurrency, an oracle gap, and a 4-bit HIP/CUDA data path.">
+  <meta property="og:image" content="https://www.iceman404.com/og/kv-budget.jpg">
+  <meta property="og:site_name" content="John Subba | iceman404">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="KV Budget — Every KV block you cache wears out a road">
+  <meta name="twitter:description" content="A write-endurance policy study for agentic KV caches. Real traces, event-driven concurrency, an oracle gap, and a 4-bit HIP/CUDA data path.">
+  <meta name="twitter:image" content="https://www.iceman404.com/og/kv-budget.jpg">
+
+  <!-- Fonts & icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+  <!-- Structured data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Every KV block you cache wears out a road",
+    "description": "A write-endurance policy study for agentic KV caches: event-driven replay of AgentX and kvlab traces, admission vs. oracle gap, and a 4-bit HIP/CUDA data path.",
+    "datePublished": "2026-12-15",
+    "dateModified": "2026-12-15",
+    "author": {
+      "@type": "Person",
+      "name": "John Subba",
+      "url": "https://www.iceman404.com"
+    },
+    "publisher": {
+      "@type": "Person",
+      "name": "John Subba",
+      "url": "https://www.iceman404.com"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://www.iceman404.com/project-html-files/kv-budget"
+    },
+    "image": "https://www.iceman404.com/og/kv-budget.jpg",
+    "about": ["KV cache", "SSD endurance", "Agentic serving", "HIP", "CUDA", "Systems research"],
+    "keywords": "KV cache, SSD endurance, write budget, AgentX, kvlab, HIP, CUDA, LLM serving"
+  }
+  </script>
+
+  <style>
+    :root{
+      color-scheme:dark;
+      --bg:#0a0f11;--bg-rgb:10,15,17;--text:#e0f4f7;--text-dim:#b0d4d9;
+      --accent:#4a9ba8;--accent-rgb:74,155,168;--accent-strong:#2d7a87;
+      --accent-deep:#1a4d54;--accent-muted:#7fb5be;--wash-rgb:26,77,84;
+      --grid-rgb:45,122,135;--shadow-rgb:0,0,0;--on-accent:#e0f4f7;
+      --panel:rgba(13,27,31,.72);--panel-2:rgba(9,20,23,.88);
+      --line:rgba(74,155,168,.22);--line-strong:rgba(74,155,168,.46);
+      --warm:#e2a15a;--danger:#df7a5e;--good:#67c6a3;
+      --grad-a:#4a9ba8;--grad-b:#8ee1d2;
+      --mono:'JetBrains Mono','SFMono-Regular',Consolas,monospace;
+      --display:'Space Grotesk','Inter',sans-serif;
+    }
+    [data-theme="light"]{
+      color-scheme:light;
+      --bg:#f5f8f9;--bg-rgb:255,255,255;--text:#182a2f;--text-dim:#47626a;
+      --accent:#0e7285;--accent-rgb:14,114,133;--accent-strong:#0c6070;
+      --accent-deep:#084b57;--accent-muted:#44717a;--wash-rgb:14,114,133;
+      --grid-rgb:14,114,133;--shadow-rgb:30,60,66;--on-accent:#ffffff;
+      --panel:rgba(255,255,255,.78);--panel-2:rgba(255,255,255,.92);
+      --line:rgba(14,114,133,.18);--line-strong:rgba(14,114,133,.40);
+      --warm:#9a6418;--danger:#b74a2f;--good:#1d7a5b;
+      --grad-a:#0e7285;--grad-b:#1d9f8e;
+    }
+
+    *{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:96px}
+    body{
+      font-family:'Inter',sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      line-height:1.7;
+      overflow-x:hidden;
+      position:relative;
+      -webkit-font-smoothing:antialiased;
+    }
+    ::selection{background:rgba(var(--accent-rgb),.35);color:var(--text)}
+
+    .background-grid{
+      position:fixed;inset:0;
+      background-image:
+        linear-gradient(rgba(var(--grid-rgb),.09) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(var(--grid-rgb),.09) 1px,transparent 1px);
+      background-size:50px 50px;
+      pointer-events:none;z-index:0;
+    }
+    .ambient{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+    .ambient::before,.ambient::after{content:'';position:absolute;width:70vw;height:70vw;border-radius:50%;filter:blur(120px);opacity:.22}
+    .ambient::before{top:-30vw;right:-20vw;background:radial-gradient(circle,rgba(var(--accent-rgb),.55),transparent 65%)}
+    .ambient::after{top:90vh;left:-30vw;background:radial-gradient(circle,rgba(var(--wash-rgb),.5),transparent 65%)}
+
+    /* Reading progress */
+    .reading-progress{position:fixed;top:0;left:0;width:100%;height:2px;z-index:1100;pointer-events:none}
+    .reading-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--grad-b));transition:width .1s linear}
+
+    /* Shared site navigation */
+    .site-nav{position:fixed;top:0;left:0;width:100%;z-index:1000;background:rgba(var(--bg-rgb),.95);backdrop-filter:blur(20px);border-bottom:1px solid rgba(var(--accent-rgb),.3);box-shadow:0 4px 30px rgba(var(--shadow-rgb),.5)}
+    .site-nav .nav-inner{max-width:1400px;margin:0 auto;padding:14px 40px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+    .nav-logo{font-family:var(--display);font-weight:700;font-size:24px;letter-spacing:1px;color:var(--accent);text-decoration:none}
+    .nav-links{display:flex;gap:26px;list-style:none;align-items:center;flex-wrap:wrap}
+    .nav-links li{list-style:none;margin:0;padding:0}
+    .nav-links a{color:var(--text);text-decoration:none;font-family:var(--display);font-size:14px;font-weight:700;letter-spacing:1px;transition:color .3s ease}
+    .nav-links a:hover,.nav-links a:focus-visible{color:var(--accent)}
+    .nav-links a.nav-resume{border:2px solid rgba(var(--accent-rgb),.5);background:linear-gradient(135deg,var(--accent-deep),var(--accent-strong));color:var(--on-accent);padding:6px 14px;border-radius:8px}
+    .nav-links a.nav-resume:hover{background:linear-gradient(135deg,var(--accent-strong),var(--accent));color:var(--on-accent)}
+    .theme-toggle{background:transparent;border:2px solid rgba(var(--accent-rgb),.5);color:var(--accent);width:38px;height:38px;border-radius:10px;cursor:pointer;font-size:15px;transition:all .3s ease;display:inline-flex;align-items:center;justify-content:center;margin-left:6px}
+    .theme-toggle:hover{background:rgba(var(--accent-rgb),.15);border-color:var(--accent);transform:translateY(-2px)}
+    @media(max-width:768px){
+      body{padding-top:148px}
+      .site-nav .nav-inner{padding:11px 16px;flex-direction:column;gap:9px}
+      .nav-links{gap:8px 13px;justify-content:center}
+      .nav-links a{font-size:11.5px}
+      .theme-toggle{width:34px;height:34px}
+      html{scroll-padding-top:170px}
+      .hero{padding-top:28px}
+    }
+
+    a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+
+    /* Hero */
+    .hero{position:relative;z-index:1;padding:64px 24px 54px}
+    .hero-inner{max-width:1120px;margin:0 auto}
+    .breadcrumb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-family:var(--mono);font-size:11.5px;color:var(--text-dim);margin-bottom:48px}
+    .breadcrumb a{color:var(--text-dim);text-decoration:none;transition:color .2s ease}
+    .breadcrumb a:hover{color:var(--accent)}
+    .breadcrumb .sep{opacity:.45}
+    .eyebrow{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);margin-bottom:22px}
+    .eyebrow .pulse{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px rgba(var(--accent-rgb),.14);flex:none}
+    h1{font-family:var(--display);font-size:clamp(42px,6.4vw,76px);font-weight:700;line-height:1.04;letter-spacing:-.04em;max-width:1060px;margin-bottom:28px}
+    h1 .grad{background:linear-gradient(112deg,var(--grad-a) 0%,var(--grad-b) 62%,var(--accent-muted) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .deck{max-width:800px;font-size:clamp(17px,1.7vw,20px);line-height:1.75;color:var(--text-dim);font-weight:400}
+    .deck strong{color:var(--text);font-weight:600}
+    .deck em{color:var(--text);font-style:normal;border-bottom:1px dashed rgba(var(--accent-rgb),.55);padding-bottom:1px}
+    .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+    .btn{display:inline-flex;align-items:center;gap:9px;font-family:var(--display);font-size:14px;font-weight:600;letter-spacing:.2px;text-decoration:none;padding:12px 19px;border-radius:11px;border:1px solid var(--line-strong);color:var(--text);background:transparent;transition:all .25s ease;cursor:pointer}
+    .btn:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 8px 24px rgba(var(--accent-rgb),.16)}
+    .btn.primary{background:linear-gradient(135deg,var(--accent-strong),var(--accent));border-color:transparent;color:var(--on-accent);box-shadow:0 10px 28px rgba(var(--accent-rgb),.22)}
+    .btn.primary:hover{box-shadow:0 14px 34px rgba(var(--accent-rgb),.32)}
+    .btn .kbd{font-family:var(--mono);font-size:10px;letter-spacing:.06em;padding:2px 5px;border:1px solid currentColor;border-radius:4px;opacity:.65}
+
+    .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:48px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--line)}
+    .stat{background:var(--panel);padding:25px 26px;backdrop-filter:blur(12px)}
+    .stat-value{display:block;font-family:var(--display);font-size:clamp(25px,3.1vw,37px);line-height:1.1;letter-spacing:-.025em;color:var(--accent);margin-bottom:9px}
+    .stat-label{display:block;font-size:12.5px;line-height:1.55;color:var(--text-dim)}
+    @media(max-width:760px){
+      .hero{padding:28px 18px 42px}
+      .breadcrumb{margin-bottom:32px}
+      .stats{grid-template-columns:1fr;margin-top:38px}
+    }
+
+    /* Article grid + TOC */
+    .article-shell{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:6px 24px 96px;display:grid;grid-template-columns:190px minmax(0,780px);gap:62px;justify-content:center;align-items:start}
+    .toc{position:sticky;top:96px;padding-top:8px}
+    .toc-label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--text-dim);margin-bottom:14px}
+    .toc a{display:block;padding:7px 0 7px 14px;border-left:1px solid var(--line);color:var(--text-dim);text-decoration:none;font-size:12.5px;line-height:1.45;transition:all .2s ease}
+    .toc a:hover,.toc a.active{color:var(--accent);border-color:var(--accent)}
+    .toc .toc-num{font-family:var(--mono);font-size:10px;opacity:.55;margin-right:6px}
+    @media(max-width:960px){
+      .article-shell{grid-template-columns:1fr;gap:18px;padding:0 18px 72px}
+      .toc{position:static;display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:thin}
+      .toc-label{display:none}
+      .toc a{border:1px solid var(--line);border-left:1px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap;font-size:11.5px}
+      .toc .toc-num{display:none}
+    }
+
+    .article-body{min-width:0}
+    .article-body section{padding:34px 0 26px;border-top:1px solid var(--line)}
+    .article-body section:first-child{border-top:none;padding-top:10px}
+    .article-body section:last-child{border-bottom:none;padding-bottom:0}
+    h2{font-family:var(--display);font-size:clamp(27px,3.3vw,38px);line-height:1.15;letter-spacing:-.025em;font-weight:700;margin-bottom:20px;display:flex;align-items:baseline;gap:13px}
+    h2 .num{flex:none;font-family:var(--mono);font-size:11.5px;font-weight:400;letter-spacing:.05em;color:var(--accent);opacity:.9}
+    h3{font-family:var(--display);font-size:17px;line-height:1.3;letter-spacing:-.01em;color:var(--text);margin-bottom:8px}
+    p{font-size:16.5px;line-height:1.82;color:var(--text-dim);margin-bottom:18px}
+    p strong{color:var(--text);font-weight:600}
+    p em{color:var(--text);font-style:italic}
+    p a,.inline-link{color:var(--accent);text-decoration:underline;text-decoration-color:rgba(var(--accent-rgb),.4);text-underline-offset:3px;transition:text-decoration-color .2s ease}
+    p a:hover,.inline-link:hover{text-decoration-color:var(--accent)}
+    code{font-family:var(--mono);font-size:.86em;background:rgba(var(--accent-rgb),.10);border:1px solid var(--line);padding:1px 5px;border-radius:5px;color:var(--text)}
+    .lead{font-size:clamp(18px,2vw,21px);line-height:1.7;color:var(--text);letter-spacing:-.01em}
+
+    /* TL;DR */
+    .tldr{position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(var(--accent-rgb),.12),rgba(var(--wash-rgb),.16));border:1px solid var(--line-strong);border-radius:18px;padding:25px 27px;margin:6px 0 8px}
+    .tldr::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--accent),var(--grad-b))}
+    .tldr-label{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+    .tldr p{font-size:15px;line-height:1.7;margin-bottom:10px}
+    .tldr ul{list-style:none;display:grid;gap:8px;margin-top:13px}
+    .tldr li{position:relative;padding-left:18px;font-size:14.5px;line-height:1.65;color:var(--text-dim)}
+    .tldr li::before{content:'';position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+    .tldr li strong{color:var(--text)}
+
+    .pullquote{font-family:var(--display);font-size:clamp(24px,2.9vw,33px);line-height:1.32;letter-spacing:-.02em;color:var(--text);border-left:3px solid var(--accent);padding:8px 0 8px 25px;margin:30px 0}
+    .pullquote span{color:var(--accent)}
+
+    .formula{background:var(--panel-2);border:1px solid var(--line);border-radius:16px;padding:21px 24px;margin:25px 0 6px;overflow-x:auto;font-family:var(--mono);font-size:13.5px;line-height:1.9;color:var(--text-dim);white-space:pre}
+    .formula .accent{color:var(--accent)}
+    .formula .comment{color:var(--text-dim);opacity:.65}
+
+    .card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:24px 0 6px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:21px 22px;transition:border-color .25s ease,transform .25s ease;backdrop-filter:blur(10px)}
+    .card:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+    .card-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+    .card-icon{width:29px;height:29px;flex:none;border-radius:8px;background:rgba(var(--accent-rgb),.12);border:1px solid var(--line);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+    .card h3{margin-bottom:0;font-size:16px}
+    .card p{font-size:14px;line-height:1.65;margin-bottom:0}
+    @media(max-width:680px){.card-grid{grid-template-columns:1fr}}
+
+    .flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1.15fr);gap:9px;align-items:stretch;margin:27px 0 15px}
+    .flow-node{background:var(--panel-2);border:1px solid var(--line);border-radius:14px;padding:16px 16px 15px;min-width:0}
+    .flow-node .tag{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+    .flow-node strong{display:block;font-family:var(--display);font-size:14.5px;line-height:1.3;color:var(--text);margin-bottom:5px}
+    .flow-node span{display:block;font-size:12px;line-height:1.55;color:var(--text-dim)}
+    .flow-arrow{display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:15px;opacity:.8}
+    .tier-strip{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+    .tier{font-family:var(--mono);font-size:10.5px;letter-spacing:.03em;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(var(--accent-rgb),.06);color:var(--text-dim)}
+    .tier.hot{color:var(--accent);border-color:var(--line-strong)}
+    .tier.warn{color:var(--danger);border-color:rgba(223,122,94,.4)}
+    @media(max-width:760px){
+      .flow{grid-template-columns:1fr;gap:6px}
+      .flow-arrow{transform:rotate(90deg);height:16px}
+    }
+
+    .big-callout{display:flex;flex-wrap:wrap;align-items:center;gap:24px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.10),rgba(var(--wash-rgb),.08));border:1px solid var(--line);border-radius:18px;padding:27px 28px;margin:26px 0}
+    .big-callout .metric{font-family:var(--display);font-size:clamp(36px,5.8vw,56px);line-height:1;letter-spacing:-.045em;color:var(--accent);white-space:nowrap}
+    .big-callout .arrow{color:var(--text-dim);font-size:29px;line-height:1;opacity:.55}
+    .big-callout p{flex:1;min-width:220px;margin:0;font-size:14.5px;line-height:1.7}
+
+    /* Data tables */
+    .section-intro{max-width:720px}
+    .config-pills{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 22px}
+    .config-pills span{font-family:var(--mono);font-size:10.5px;padding:4px 9px;border-radius:6px;border:1px solid var(--line);color:var(--text-dim);background:var(--panel)}
+    .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;margin:22px 0 8px;background:var(--panel);backdrop-filter:blur(10px);-webkit-overflow-scrolling:touch}
+    table{width:100%;border-collapse:collapse;min-width:790px;font-size:13.5px}
+    caption{caption-side:top;text-align:left;padding:16px 18px;color:var(--text);font-family:var(--display);font-size:15px;font-weight:600;border-bottom:1px solid var(--line)}
+    th{font-family:var(--mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--text-dim);font-weight:400;text-align:right;padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap;background:rgba(var(--accent-rgb),.045)}
+    th:first-child,td:first-child{text-align:left}
+    td{padding:11px 14px;border-bottom:1px solid rgba(var(--accent-rgb),.10);text-align:right;font-variant-numeric:tabular-nums;color:var(--text);vertical-align:middle}
+    tr:last-child td{border-bottom:none}
+    td.policy{font-family:var(--mono);font-size:12px;color:var(--text-dim)}
+    td.strong{color:var(--accent);font-weight:600}
+    tbody tr:hover td{background:rgba(var(--accent-rgb),.04)}
+    .table-note{font-size:12.5px;line-height:1.65;color:var(--text-dim);margin:0 0 22px 3px}
+    .badge{display:inline-block;font-family:var(--mono);font-size:9px;letter-spacing:.02em;padding:2px 6px;border-radius:999px;border:1px solid var(--line-strong);color:var(--accent);margin-left:6px;vertical-align:1px;white-space:nowrap}
+
+    figure{margin:26px 0 22px}
+    .figure-card{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0c181b;box-shadow:0 16px 40px rgba(var(--shadow-rgb),.20)}
+    .figure-card img{display:block;width:100%;height:auto}
+    .figure-card img.chart-light{display:none}
+    [data-theme="light"] .figure-card img.chart-dark{display:none}
+    [data-theme="light"] .figure-card img.chart-light{display:block}
+    figcaption{font-size:12.5px;line-height:1.65;color:var(--text-dim);margin-top:10px;padding:0 3px}
+    figcaption strong{color:var(--text);font-weight:600}
+
+    .findings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:24px 0 6px}
+    .finding{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 21px}
+    .finding.kicker{border-color:var(--line-strong);background:linear-gradient(145deg,rgba(var(--accent-rgb),.10),var(--panel))}
+    .finding .f-label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+    .finding h3{font-size:16px;margin-bottom:6px}
+    .finding p{font-size:13.8px;line-height:1.65;margin:0}
+    @media(max-width:680px){.findings{grid-template-columns:1fr}}
+
+    .compare-table table{min-width:720px}
+    .compare-table td:first-child{font-family:var(--mono);font-size:12px;color:var(--text);width:24%}
+    .compare-table td:first-child a{color:var(--text);text-decoration:none;border-bottom:1px dotted rgba(var(--accent-rgb),.45)}
+    .compare-table td:first-child a:hover{color:var(--accent)}
+    .compare-table td{text-align:left;font-size:13px;line-height:1.55;vertical-align:top}
+    .compare-table th{text-align:left}
+    .compare-table th:first-child,.compare-table td:first-child{text-align:left}
+
+    pre.code-block{background:var(--panel-2);border:1px solid var(--line);border-radius:14px;padding:18px 20px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.75;color:var(--text-dim);margin:20px 0 18px}
+    pre.code-block .prompt{color:var(--accent);user-select:none}
+
+    .limits{list-style:none;display:grid;gap:10px;margin:18px 0 22px}
+    .limits li{position:relative;padding-left:22px;font-size:15px;line-height:1.7;color:var(--text-dim)}
+    .limits li::before{content:'—';position:absolute;left:0;color:var(--danger);font-family:var(--mono);font-size:12px;top:.16em}
+    .limits strong{color:var(--text)}
+
+    .next-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0 0}
+    .next-item{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:19px}
+    .next-item .n{font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:.08em;display:block;margin-bottom:9px}
+    .next-item h3{font-size:15px;margin-bottom:5px}
+    .next-item p{font-size:13.4px;line-height:1.6;margin:0}
+    @media(max-width:760px){.next-grid{grid-template-columns:1fr}}
+
+    .cta-panel{position:relative;overflow:hidden;background:linear-gradient(140deg,rgba(var(--wash-rgb),.32),rgba(var(--accent-rgb),.08));border:1px solid var(--line-strong);border-radius:22px;padding:32px 30px;margin-top:14px}
+    .cta-panel::after{content:'';position:absolute;width:280px;height:280px;border-radius:50%;right:-110px;top:-150px;background:radial-gradient(circle,rgba(var(--accent-rgb),.25),transparent 65%);pointer-events:none}
+    .cta-panel h2{font-size:clamp(25px,3vw,34px);margin-bottom:12px;display:block}
+    .cta-panel p{font-size:14.5px;max-width:600px;margin-bottom:22px}
+    .cta-panel .hero-actions{margin-top:0}
+    .cta-panel .fineprint{font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;color:var(--text-dim);margin:18px 0 0}
+
+    .refs{list-style:none;display:grid;gap:7px;margin:14px 0 0}
+    .refs li{font-size:13px;line-height:1.6;color:var(--text-dim);padding-left:18px;position:relative}
+    .refs li::before{content:'↗';position:absolute;left:0;color:var(--accent);font-family:var(--mono);font-size:11px;top:.08em}
+    .refs a{color:var(--text-dim);text-decoration:none;border-bottom:1px dotted rgba(var(--accent-rgb),.35);transition:color .2s ease,border-color .2s ease}
+    .refs a:hover{color:var(--accent);border-color:var(--accent)}
+
+    /* Site footer */
+    .site-footer{position:relative;z-index:1;border-top:1px solid var(--line);padding:32px 24px 40px;margin-top:30px}
+    .footer-inner{max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+    .footer-brand{font-family:var(--display);font-size:18px;font-weight:700;color:var(--accent);text-decoration:none;letter-spacing:1px}
+    .footer-nav{display:flex;flex-wrap:wrap;gap:16px;list-style:none}
+    .footer-nav a{color:var(--text-dim);text-decoration:none;font-size:12.5px;transition:color .2s ease}
+    .footer-nav a:hover{color:var(--accent)}
+    .footer-copy{width:100%;font-size:11.5px;color:var(--text-dim);opacity:.75;border-top:1px solid var(--line);padding-top:17px}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+  </style>
+  <script defer src="../js/site-common.js?v=2"></script>
+</head>
+<body>
+  <div class="background-grid"></div>
+  <div class="ambient" aria-hidden="true"></div>
+  <div class="reading-progress" aria-hidden="true"><span id="reading-progress"></span></div>
+
+  <nav class="site-nav" aria-label="Main navigation">
+    <div class="nav-inner">
+      <a class="nav-logo" href="/">ICEMAN404</a>
+      <ul class="nav-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/bio">Bio</a></li>
+        <li><a href="/skills">Skills</a></li>
+        <li><a href="/gpu-playground">GPU Lab</a></li>
+        <li><a href="/webgpu-labs">WebGPU Labs</a></li>
+        <li><a href="/contacts">Contact</a></li>
+        <li><a href="/resume/John-Resume.pdf" class="nav-resume" download>R&#233;sum&#233;</a></li>
+        <li><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch theme"><i class="fas fa-sun" aria-hidden="true"></i></button></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <div class="hero-inner">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a><span class="sep">/</span>
+          <a href="/#projects">Projects</a><span class="sep">/</span>
+          <span>KV Budget</span>
+        </nav>
+
+        <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> Research note · 15 Dec 2026 · 9 min read</p>
+        <h1>Every KV block you cache<br><span class="grad">wears out a road.</span></h1>
+        <p class="deck">
+          Agentic serving made NVMe cheap enough to hold the KV cache. But every cached block is also a write.
+          <strong>KV Budget</strong> treats SSD write endurance as the scarce resource and asks a narrower question:
+          <em>which blocks are actually worth writing?</em>
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn primary" href="#results">Jump to the results</a>
+          <a class="btn" href="../assets/kv-budget/kv-budget-brief.pdf" download>One-page brief <span class="kbd">PDF</span></a>
+          <a class="btn" href="#artifacts">Code &amp; artifacts</a>
+        </div>
+
+        <div class="stats" role="list" aria-label="Key results">
+          <div class="stat" role="listitem">
+            <span class="stat-value">12–23%</span>
+            <span class="stat-label">fewer writes an oracle leaves on the table at the same hit rate</span>
+          </div>
+          <div class="stat" role="listitem">
+            <span class="stat-value">27.6%</span>
+            <span class="stat-label">AgentX hbm-only hit rate under real concurrency, down from 61.8% sequential</span>
+          </div>
+          <div class="stat" role="listitem">
+            <span class="stat-value">3,175</span>
+            <span class="stat-label">kvlab sessions in the source corpus; replays use 96 interleaved sessions</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="article-shell">
+      <aside class="toc" aria-label="On this page">
+        <span class="toc-label">On this page</span>
+        <a href="#premise"><span class="toc-num">01</span>The other side of cheap NVMe</a>
+        <a href="#question"><span class="toc-num">02</span>The question</a>
+        <a href="#built"><span class="toc-num">03</span>What I built</a>
+        <a href="#concurrency"><span class="toc-num">04</span>Why event-driven matters</a>
+        <a href="#results"><span class="toc-num">05</span>The result</a>
+        <a href="#related"><span class="toc-num">06</span>Where this sits</a>
+        <a href="#artifacts"><span class="toc-num">07</span>Artifacts &amp; grounding</a>
+        <a href="#limits"><span class="toc-num">08</span>Limits &amp; next</a>
+      </aside>
+
+      <article class="article-body">
+        <section id="premise">
+          <div class="tldr">
+            <span class="tldr-label">The short version</span>
+            <p><strong>KV Budget is a write-endurance policy study, not another KV cache.
+              Prefix caching, LRU, tiering, and SSD offload are the baselines. The research question is
+              what policy should run on top of them when the drive write budget is the scarce resource.</strong></p>
+            <ul>
+              <li><strong>Method:</strong> an event-driven C++ simulator replays public AgentX and kvlab traces and makes cache decisions when a turn starts inside a 96-session concurrency loop.</li>
+              <li><strong>Result:</strong> admission is the best simple policy; first-come daily budgeting is badly dominated; a perfect oracle saves 12–23% of writes at the same hit rate.</li>
+              <li><strong>Artifact:</strong> a real HIP + CUDA 4-bit KV pack/unpack data path with CPU-reference validation, plus a laptop-only Qwen4 grounding run.</li>
+              <li><strong>Next:</strong> a value-aware allocator and a CDNA/vLLM/UMBP validation. No MI300X measurement is claimed yet.</li>
+            </ul>
+          </div>
+
+          <h2><span class="num">01</span>The other side of cheap NVMe</h2>
+          <p>
+            The vLLM <a href="https://vllm.ai/blog/2026-11-23-skip-the-dram-tier" target="_blank" rel="noopener noreferrer">Skip the DRAM Tier</a>
+            work makes a convincing case that NVMe is fast enough to serve as the capacity tier for an agentic KV cache.
+            It also names the catch: every computed block that gets persisted to the drive is a write. At 96 concurrent
+            sessions, the reference workload can write roughly 11 drive writes per day — enough to consume a 1-DWPD
+            drive in a few months.
+          </p>
+          <p>
+            That flips the optimization target. If capacity and hit rate were the only constraints, the answer would be
+            simple: keep everything on NVMe and reuse it. When write endurance is finite, the interesting question is no
+            longer <em>can we cache this?</em> It becomes <em>is the expected reuse worth the bytes and the wear?</em>
+          </p>
+          <p>
+            This is a different objective from “make the cache faster.” It is a control problem over a finite write budget,
+            with hit rate and tail latency as the service-level constraints.
+          </p>
+        </section>
+
+        <section id="question">
+          <h2><span class="num">02</span>The question</h2>
+          <p class="lead">
+            If every delivery wears out the road, which boxes are actually worth sending?
+          </p>
+          <blockquote class="pullquote">
+            Existing tiering work proves the cheap storage down the street is fast enough.
+            KV Budget asks <span>which boxes are worth sending</span> when every delivery wears out the road.
+          </blockquote>
+          <p>
+            Prefix caching, LRU, tiering, and SSD offload are the baselines on which this policy runs. The question is
+            what policy to use when the SSD write budget could be the scarce resource:
+          </p>
+          <div class="formula" aria-label="Policy objective">
+<span class="accent">maximize</span>   hit_rate
+<span class="accent">subject to</span> bytes_written_per_day &le; B
+           tier capacity limits
+           p90 TTFT &le; target       <span class="comment"># tail latency is the SLA metric</span>
+          </div>
+          <p>
+            Every policy is judged on the same trace replay and the same accounting: token-level hit rate, bytes written,
+            write operations, projected drive life, and p50/p90 TTFT.
+          </p>
+        </section>
+
+        <section id="built">
+          <h2><span class="num">03</span>What I built</h2>
+          <p>
+            KV Budget is deliberately small enough to audit in one sitting: about 2,200 lines of C++/HIP/CUDA plus
+            data and report scripts. The value is the experiment and the policy gap it isolates, not code volume.
+          </p>
+
+          <div class="card-grid">
+            <div class="card">
+              <div class="card-head">
+                <span class="card-icon" aria-hidden="true"><i class="fas fa-microchip"></i></span>
+                <h3>C++23 event-driven simulator</h3>
+              </div>
+              <p>
+                Tiered HBM/DRAM/NVMe state, LRU demotion, a bytes/day write budget, and seven policies:
+                hbm-only, write-through, write-back, admission, budgeted, priority, and oracle.
+                One deterministic discrete-event loop; GPU parallelism is modeled by concurrent sessions and service time.
+              </p>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <span class="card-icon" aria-hidden="true"><i class="fas fa-database"></i></span>
+                <h3>Real public traces</h3>
+              </div>
+              <p>
+                AgentX v7: 393 sessions, 56,432 main turns, 17.74B prompt tokens. kvlab 40-day corpus:
+                3,175 sessions, 229,893 turns. Both are converted with prefix-reuse derivation and replayed as
+                96-session interleaved subsets.
+              </p>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <span class="card-icon" aria-hidden="true"><i class="fas fa-chart-line"></i></span>
+                <h3>Tail-first metrics</h3>
+              </div>
+              <p>
+                Token-level hit rate, bytes written, write ops, and projected drive life are paired with
+                <strong>p50 and p90 TTFT</strong> — with p90 treated as the tail-latency SLA target, not an afterthought.
+                Event TTFT includes queue wait, so recomputation spikes cannot hide behind a median.
+              </p>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <span class="card-icon" aria-hidden="true"><i class="fas fa-bolt"></i></span>
+                <h3>Real GPU data path</h3>
+              </div>
+              <p>
+                A 4-bit cold-KV pack/unpack kernel exists in both HIP and CUDA, with byte-exact CPU-reference checks.
+                It is not attention or GEMM — it is the storage-path primitive that makes the cold tier plausible:
+                ~43/54 GB/s on the Radeon 780M and ~214/291 GB/s on the RTX 5050, with zero mismatches.
+              </p>
+            </div>
+          </div>
+
+          <div class="flow" aria-label="KV Budget pipeline">
+            <div class="flow-node">
+              <span class="tag">Input</span>
+              <strong>Trace JSONL</strong>
+              <span>Session, turn, prompt tokens, reused prefix, arrival time, output tokens.</span>
+            </div>
+            <div class="flow-arrow" aria-hidden="true"><i class="fas fa-arrow-right"></i></div>
+            <div class="flow-node">
+              <span class="tag">Event loop</span>
+              <strong>Turn-start scheduler</strong>
+              <span>Up to 96 sessions overlap. Cache decisions run when a turn actually starts.</span>
+            </div>
+            <div class="flow-arrow" aria-hidden="true"><i class="fas fa-arrow-right"></i></div>
+            <div class="flow-node">
+              <span class="tag">Policy engine</span>
+              <strong>Hit, persist, or recompute</strong>
+              <span>Admission / budget gate decides whether the unpersisted delta is worth a write.</span>
+            </div>
+          </div>
+          <div class="tier-strip" aria-label="Tier model">
+            <span class="tier hot">HBM*</span>
+            <span class="tier hot">DRAM</span>
+            <span class="tier">NVMe</span>
+            <span class="tier">NVMe 4-bit</span>
+            <span class="tier warn">recompute</span>
+          </div>
+          <p class="table-note">
+            * <code>hbm</code> names the fastest GPU-memory tier in the model: HBM on MI300/MI355, 8&nbsp;GB GDDR7 on the
+            RTX 5050 Laptop, or the 24&nbsp;GiB GTT aperture on the Radeon 780M. Capacities are CPU-model inputs, not GPU allocations.
+          </p>
+        </section>
+
+        <section id="concurrency">
+          <h2><span class="num">04</span>Why event-driven matters</h2>
+          <p>
+            Many cache studies replay turns sequentially. Real serving does not wait for one session to finish before
+            starting the next one. That difference is not cosmetic: concurrent sessions evict each other’s prefixes.
+          </p>
+          <p>
+            I built a closed-loop scheduler where the cache decision happens when a turn actually starts. On AgentX,
+            the same <code>hbm-only</code> policy fell from a sequential 61.8% hit rate to 27.6% under 96-session event
+            replay.
+          </p>
+          <div class="big-callout">
+            <span class="metric">61.8%</span>
+            <span class="arrow" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>
+            <span class="metric" style="color:var(--warm)">27.6%</span>
+            <p>
+              <strong>Sequential replay was too optimistic.</strong> The event model makes cache decisions under
+              realistic overlap and produces a negative result with a bound: any policy measured only on sequential
+              replay is probably overstating its hit rate.
+            </p>
+          </div>
+        </section>
+
+        <section id="results">
+          <h2><span class="num">05</span>The result</h2>
+          <p class="section-intro">
+            The headline configuration: 96 interleaved sessions, 200&nbsp;GB NVMe, 8&nbsp;GB fastest tier / 16&nbsp;GB DRAM,
+            50&nbsp;GB/day write budget, 7&nbsp;PB TBW, 14,336&nbsp;bytes/token (Kimi-K3-class FP8), fixed 30&nbsp;ms/token
+            decode service model.
+          </p>
+          <div class="config-pills" aria-label="Simulation parameters">
+            <span>96 sessions</span><span>200 GB NVMe</span><span>8 GB fast tier</span><span>16 GB DRAM</span>
+            <span>50 GB/day</span><span>7 PB TBW</span><span>14,336 B/token</span><span>event engine</span>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <caption>Event-driven replay at 200 GB NVMe: hit rate, writes, and tail TTFT</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Workload</th>
+                  <th scope="col">Policy</th>
+                  <th scope="col">Hit rate</th>
+                  <th scope="col">Written</th>
+                  <th scope="col">Write ops</th>
+                  <th scope="col">p50 TTFT</th>
+                  <th scope="col">p90 TTFT</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>kvlab</td><td class="policy">write-through</td><td>96.5%</td><td>324 GB</td><td>5,723</td><td>99,303 ms</td><td>1,884,160 ms</td>
+                </tr>
+                <tr>
+                  <td>kvlab</td><td class="policy">admission <span class="badge">best simple</span></td><td class="strong">96.3%</td><td>312 GB</td><td>2,793</td><td>101,087 ms</td><td>1,884,160 ms</td>
+                </tr>
+                <tr>
+                  <td>kvlab</td><td class="policy">budgeted</td><td>75.6%</td><td>370 GB</td><td>584</td><td>253,324 ms</td><td style="color:var(--danger)">3,287,340 ms</td>
+                </tr>
+                <tr>
+                  <td>kvlab</td><td class="policy">oracle <span class="badge">ceiling</span></td><td>96.5%</td><td>281 GB</td><td>2,776</td><td>99,390 ms</td><td>1,884,160 ms</td>
+                </tr>
+                <tr>
+                  <td>AgentX</td><td class="policy">write-through</td><td>98.2%</td><td>474 GB</td><td>9,103</td><td>413,459 ms</td><td>3,069,120 ms</td>
+                </tr>
+                <tr>
+                  <td>AgentX</td><td class="policy">admission <span class="badge">ties write-through</span></td><td class="strong">98.2%</td><td>473 GB</td><td>5,439</td><td>413,997 ms</td><td>3,069,520 ms</td>
+                </tr>
+                <tr>
+                  <td>AgentX</td><td class="policy">budgeted</td><td>38.0%</td><td>372 GB</td><td>537</td><td>972,346 ms</td><td style="color:var(--danger)">8,203,270 ms</td>
+                </tr>
+                <tr>
+                  <td>AgentX</td><td class="policy">oracle <span class="badge">ceiling</span></td><td>98.3%</td><td>416 GB</td><td>5,471</td><td>413,404 ms</td><td>3,069,960 ms</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note">
+            <strong>p90 TTFT is the tail-latency target; lower is better.</strong> Event TTFT includes queue wait under a
+            fixed service model, so absolute values are comparative model outputs, not measured hardware latency.
+            “Written” is total KV bytes persisted over the replay. Drive-life projections range from ~170 years on AgentX
+            to ~2,000 years on kvlab at a 50 GB/day budget; the budget is a stress setting, not a 10-year design point.
+          </p>
+
+          <figure>
+            <div class="figure-card">
+              <img class="chart-dark" src="../assets/kv-budget/kvlab96-event-200gb-dark.png" alt="kvlab 96-session event replay at 200 GB: hit rate, writes, and p90 TTFT by policy. Admission matches write-through while budgeted loses hit rate and raises p90." width="1564" height="688" loading="lazy" decoding="async">
+              <img class="chart-light" src="../assets/kv-budget/kvlab96-event-200gb-light.png" alt="kvlab 96-session event replay at 200 GB: hit rate, writes, and p90 TTFT by policy. Admission matches write-through while budgeted loses hit rate and raises p90." width="1564" height="688" loading="lazy" decoding="async">
+            </div>
+            <figcaption><strong>kvlab.</strong> Admission keeps write-through’s hit rate and p90 while cutting writes; first-come budgeting cuts writes by losing hit rate and raising p90 tail latency.</figcaption>
+          </figure>
+
+          <div class="findings">
+            <div class="finding kicker">
+              <span class="f-label">Finding 01</span>
+              <h3>Admission is the best simple deployable policy</h3>
+              <p>
+                On kvlab it cuts writes by 3.6–8.3% for negligible hit-rate loss (200 GB: 312 vs 324 GB, 96.3% vs 96.5%).
+                On AgentX it roughly ties write-through — turns are append-heavy and mostly return, so skipping first-turn
+                persistence mostly adds recomputation.
+              </p>
+            </div>
+            <div class="finding">
+              <span class="f-label">Finding 02</span>
+              <h3>First-come budgeting is dominated</h3>
+              <p>
+                At 200 GB on kvlab, <code>budgeted</code> writes 370 GB — more than admission’s 312 GB — while losing
+                20.7 points of hit rate. On AgentX it collapses to 38.0% hit rate (from 98.2%) and pushes p90 TTFT to
+                8.20M ms. The 50 GB/day budget binds on burst days; first-come allocation starves most sessions.
+              </p>
+            </div>
+            <div class="finding">
+              <span class="f-label">Finding 03</span>
+              <h3>The oracle gap is 12–23% of writes</h3>
+              <p>
+                An offline oracle saves 13–23% of writes on kvlab and 12–18% on AgentX at the same hit rate.
+                That is the headroom a value-aware allocator would chase: predicted reuse × recompute cost,
+                not turn order.
+              </p>
+            </div>
+            <div class="finding">
+              <span class="f-label">Finding 04</span>
+              <h3>p90 exposes the tail</h3>
+              <p>
+                At 200 GB, admission matches write-through’s p90 (1,884,160 ms kvlab; 3,069,520 vs 3,069,120 ms AgentX),
+                while budgeted’s recompute tail rises to 3,287,340 ms and 8,203,270 ms. A median-only report would miss
+                this completely.
+              </p>
+            </div>
+          </div>
+
+          <figure>
+            <div class="figure-card">
+              <img class="chart-dark" src="../assets/kv-budget/agentx96-event-200gb-dark.png" alt="AgentX 96-session event replay at 200 GB: write-through and admission have high hit rate and similar p90 TTFT; budgeted drops to 38 percent hit rate with an 8,203 second p90." width="1564" height="688" loading="lazy" decoding="async">
+              <img class="chart-light" src="../assets/kv-budget/agentx96-event-200gb-light.png" alt="AgentX 96-session event replay at 200 GB: write-through and admission have high hit rate and similar p90 TTFT; budgeted drops to 38 percent hit rate with an 8,203 second p90." width="1564" height="688" loading="lazy" decoding="async">
+            </div>
+            <figcaption><strong>AgentX.</strong> The same structure holds under a different workload: admission tracks the persist-everything baseline, and the first-come budget policy trades away too much service quality.</figcaption>
+          </figure>
+
+          <p>
+            Capacity saturates around 200&nbsp;GB for these 96-session subsets: going from 200 to 400&nbsp;GB buys almost
+            nothing in hit rate or writes. Here is the reproduce command for the table:
+          </p>
+          <pre class="code-block"><span class="prompt">$</span> ./build/release/kv-budget-sim --trace traces/kvlab96.kvbudget.jsonl \
+    --policy all --hbm-gb 8 --dram-gb 16 --nvme-gb 200 \
+    --budget-gb-day 50 --tbw-tb 7000 --bytes-per-token 14336 \
+    --engine event --servers 96 --decode-ms-token 30</pre>
+        </section>
+
+        <section id="related">
+          <h2><span class="num">06</span>Where this sits</h2>
+          <p>
+            The existing systems answer different questions. vLLM tiered offloading, SGLang HiCache, Mooncake, and
+            MORI UMBP optimize hit rate, TTFT, or capacity; the nearest vLLM store-admission and load-vs-recompute PRs
+            make local decisions. KV Budget does not reimplement these production systems. It borrows the same tiering
+            vocabulary and isolates the policy layer under one global write-budget model.
+          </p>
+
+          <div class="table-wrap compare-table">
+            <table>
+              <caption>Baselines and the policy gap this prototype isolates</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Work</th>
+                  <th scope="col">What it optimizes</th>
+                  <th scope="col">What KV Budget isolates</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><a href="https://vllm.ai/blog/2026-09-10-tiered-kv-offloading" target="_blank" rel="noopener noreferrer">vLLM tiered KV offloading</a></td>
+                  <td>HBM → DRAM → FS/object tiers; LRU/ARC; hit rate and TTFT</td>
+                  <td>A global bytes/day write budget as a first-class policy constraint</td>
+                </tr>
+                <tr>
+                  <td><a href="https://www.lmsys.org/blog/2025-09-10-sglang-hicache" target="_blank" rel="noopener noreferrer">SGLang HiCache</a></td>
+                  <td>Radix-tree cache, write-through/selective/backing, prefetch</td>
+                  <td>Drive-life constrained admission and recompute choice</td>
+                </tr>
+                <tr>
+                  <td><a href="https://kvcache.ai/blog/scaling-kv-cache-beyond-memory/" target="_blank" rel="noopener noreferrer">Mooncake SSD offload</a></td>
+                  <td>SSD offload, DRAM-first flush, background writes; capacity/throughput</td>
+                  <td>Policy under an endurance budget rather than capacity alone</td>
+                </tr>
+                <tr>
+                  <td><a href="https://github.com/ROCm/mori/blob/main/docs/umbp-overview.md" target="_blank" rel="noopener noreferrer">MORI UMBP pure-SSD</a></td>
+                  <td>NVMe as the capacity tier</td>
+                  <td>Admission/recompute budget allocator above that tier</td>
+                </tr>
+                <tr>
+                  <td><a href="https://github.com/vllm-project/vllm/pull/73447" target="_blank" rel="noopener noreferrer">vLLM #73447</a></td>
+                  <td>Hint-driven, local store admission for FS/object tiers</td>
+                  <td>Global write-budget model across concurrent sessions</td>
+                </tr>
+                <tr>
+                  <td><a href="https://github.com/vllm-project/vllm/pull/69843" target="_blank" rel="noopener noreferrer">vLLM #69843</a></td>
+                  <td>Per-request load-vs-recompute threshold</td>
+                  <td>Concurrency + write-budget study with an oracle bound</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note">
+            This is a research prototype with simplified policy families; it is not a claim that production systems lack
+            write-wear awareness. The vLLM Skip-the-DRAM-Tier post explicitly raises write wear as a limitation — this
+            project turns that limitation into a measurable policy question.
+          </p>
+        </section>
+
+        <section id="artifacts">
+          <h2><span class="num">07</span>Artifacts &amp; grounding</h2>
+          <p>
+            The simulator is CPU-only and the repository is small; the GPU pieces are separate, testable artifacts.
+            Everything below ran on the laptop.
+          </p>
+
+          <div class="card-grid">
+            <div class="card">
+              <div class="card-head">
+                <span class="card-icon" aria-hidden="true"><i class="fas fa-laptop-code"></i></span>
+                <h3>Local hardware</h3>
+              </div>
+              <p>
+                Acer Nitro ANV16-42: Ryzen 7 260, 32&nbsp;GB DDR5, Radeon 780M <code>gfx1103</code> with a 24&nbsp;GiB GTT
+                aperture, and an RTX 5050 Laptop with 8&nbsp;GB GDDR7. No SSD wear test was run.
+              </p>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <span class="card-icon" aria-hidden="true"><i class="fas fa-cube"></i></span>
+                <h3>Qwen4 grounding</h3>
+              </div>
+              <p>
+                llama.cpp on the 780M measured a q8 KV cache at ~13&nbsp;KB/token and a 503k-context run at 37.5&nbsp;t/s
+                prefill / 8.1&nbsp;t/s decode with an exact needle. That grounds the bytes/token constant and the
+                engram-on-SSD path; it is kept separate from the Kimi-K3/AgentX constant.
+              </p>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <span class="card-icon" aria-hidden="true"><i class="fas fa-code"></i></span>
+                <h3>HIP + CUDA kernel</h3>
+              </div>
+              <p>
+                The same 4-bit pack/unpack layout runs on both the 780M (HIP 7.1, <code>gfx1103</code>) and the RTX 5050
+                (<code>sm_120</code> via Clang CUDA). Packed bytes match the CPU reference exactly; it is the byte path
+                for the cold tier, not attention or GEMM.
+              </p>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <span class="card-icon" aria-hidden="true"><i class="fas fa-flask"></i></span>
+                <h3>Small and testable</h3>
+              </div>
+              <p>
+                2,167 lines of C++/HIP/CUDA across headers, simulator, CLI, kernels, and tests — plus unit tests,
+                format checks, and CI. A 200&nbsp;GB event replay of the 96-session subset runs in under a second on CPU,
+                so policy sweeps are cheap.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="limits">
+          <h2><span class="num">08</span>Limits &amp; next</h2>
+          <p>The honest caveats matter as much as the headline numbers:</p>
+          <ul class="limits">
+            <li><strong>No MI300X/MI355X measurement yet.</strong> AMD Instinct MI300-series capacity was unavailable during this phase. The simulator, converters, and kernel are adapter-ready; CDNA validation is next.</li>
+            <li><strong>TTFT is a fixed service model.</strong> Event TTFT uses a linear prefill/load cost plus 30&nbsp;ms/token decode, not a vLLM continuous-batching scheduler. p50/p90 are comparative model outputs, not a hardware SLA claim.</li>
+            <li><strong>No SSD wear test.</strong> Drive life is a projection from modeled bytes/day and a 7&nbsp;PB TBW parameter, not an endurance measurement.</li>
+            <li><strong>Cold-KV quality is a heuristic.</strong> The 4-bit kernel validates the byte path, not retrieval accuracy; a real long-context accuracy evaluation is future work.</li>
+            <li><strong>Single-node, single-threaded sim.</strong> Concurrency is modeled by overlapping session timelines and service times, not by multithreaded GPU execution.</li>
+          </ul>
+
+          <p>
+            The immediate next step is a value-aware write-budget allocator: predict reuse × recompute cost per block
+            instead of allocating the daily budget first-come. Then, when CDNA capacity is available, reproduce admission
+            versus oracle inside vLLM/UMBP on MI300X/MI355X and measure real writes and p90 TTFT.
+          </p>
+
+          <div class="next-grid">
+            <div class="next-item">
+              <span class="n">NEXT / 01</span>
+              <h3>Value-aware allocator</h3>
+              <p>Rank persist decisions by predicted future reuse × recompute cost under the bytes/day budget; attack the 12–23% oracle gap.</p>
+            </div>
+            <div class="next-item">
+              <span class="n">NEXT / 02</span>
+              <h3>CDNA + vLLM/UMBP</h3>
+              <p>Reproduce admission vs. oracle on MI300X/MI355X with real HBM, UMBP tiers, and measured p90 TTFT and write amplification.</p>
+            </div>
+            <div class="next-item">
+              <span class="n">NEXT / 03</span>
+              <h3>Batch-aware model</h3>
+              <p>Replace the fixed decode cost with a batch-aware GPU service model, and validate 4-bit cold-KV accuracy on a retrieval task.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="artifacts-cta" aria-label="Download and contact">
+          <div class="cta-panel">
+            <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> Take the brief</p>
+            <h2>Read the brief. Challenge the model.</h2>
+            <p>
+              The one-page brief condenses the problem, the event-replay table, the oracle gap, and the next step.
+              The prototype repository is currently private; email me for access to the code, traces, or raw CSVs.
+            </p>
+            <div class="hero-actions">
+              <a class="btn primary" href="../assets/kv-budget/kv-budget-brief.pdf" download><i class="fas fa-file-pdf" aria-hidden="true"></i> Download one-page brief</a>
+              <a class="btn" href="mailto:johnsubba404@gmail.com?subject=KV%20Budget%20prototype%20access"><i class="fas fa-envelope" aria-hidden="true"></i> Request code access</a>
+              <a class="btn" href="https://github.com/iceman404" target="_blank" rel="noopener noreferrer"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
+            </div>
+            <p class="fineprint">C++23 / C++20 · HIP + CUDA · Apache-2.0 · DCO · tests + CI · laptop-scale prototype</p>
+          </div>
+
+          <h3 style="margin-top:34px">Sources</h3>
+          <ul class="refs">
+            <li><a href="https://vllm.ai/blog/2026-11-23-skip-the-dram-tier" target="_blank" rel="noopener noreferrer">Skip the DRAM Tier: MoRI UMBP Runs the Agentic KV Cache on NVMe (vLLM)</a></li>
+            <li><a href="https://huggingface.co/datasets/semianalysisai/cc-traces-weka-062126" target="_blank" rel="noopener noreferrer">AgentX v7 public traces (Hugging Face)</a></li>
+            <li><a href="https://huggingface.co/datasets/wekaio/replay-40d-oct14-337a03810637" target="_blank" rel="noopener noreferrer">WEKA kvlab 40-day replay corpus (Hugging Face)</a></li>
+            <li><a href="https://vllm.ai/blog/2026-09-10-tiered-kv-offloading" target="_blank" rel="noopener noreferrer">vLLM tiered KV offloading</a></li>
+            <li><a href="https://www.lmsys.org/blog/2025-09-10-sglang-hicache" target="_blank" rel="noopener noreferrer">SGLang HiCache</a></li>
+            <li><a href="https://github.com/ROCm/mori/blob/main/docs/umbp-overview.md" target="_blank" rel="noopener noreferrer">MORI UMBP overview</a></li>
+          </ul>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <a class="footer-brand" href="/">ICEMAN404</a>
+      <ul class="footer-nav">
+        <li><a href="/">Home</a></li>
+        <li><a href="/bio">Bio</a></li>
+        <li><a href="/skills">Skills</a></li>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/contacts">Contact</a></li>
+        <li><a href="https://www.linkedin.com/in/john-subba-ic3man404/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+        <li><a href="https://github.com/iceman404" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      </ul>
+      <p class="footer-copy">&copy; 2026 John Subba (iceman404) · KV Budget research note · Built by hand.</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Reading progress bar
+      var progress = document.getElementById('reading-progress');
+      function updateProgress() {
+        if (!progress) return;
+        var doc = document.documentElement;
+        var scrollable = doc.scrollHeight - window.innerHeight;
+        var ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+        progress.style.width = (ratio * 100).toFixed(2) + '%';
+      }
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      window.addEventListener('resize', updateProgress);
+      updateProgress();
+
+      // TOC active state
+      var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.toc a[href^="#"]'));
+      var sections = tocLinks.map(function (a) {
+        return document.querySelector(a.getAttribute('href'));
+      }).filter(Boolean);
+
+      if ('IntersectionObserver' in window && sections.length) {
+        var byId = {};
+        tocLinks.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              tocLinks.forEach(function (a) { a.classList.remove('active'); });
+              var link = byId[entry.target.id];
+              if (link) link.classList.add('active');
+            }
+          });
+        }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+        sections.forEach(function (section) { observer.observe(section); });
+      }
+    })();
+  </script>
+</body>
+</html>
