@@ -589,6 +589,11 @@
             <span>96 sessions</span><span>200 GB NVMe</span><span>8 GB fast tier</span><span>16 GB DRAM</span>
             <span>50 GB/day</span><span>7 PB TBW</span><span>14,336 B/token</span><span>event engine</span>
           </div>
+          <p class="table-note" style="margin:0 0 18px 3px">
+            <strong>Measured vs. modeled:</strong> the C++ event-driven simulator ran on the laptop CPU over real
+            public traces. Policy decisions, writes, and TTFT are simulated under explicit model parameters — not a
+            real vLLM/GPU serving run and not an SSD wear test.
+          </p>
 
           <div class="table-wrap">
             <table>
