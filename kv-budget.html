@@ -8,17 +8,17 @@
   <meta name="description" content="KV Budget is a write-endurance policy study for agentic KV caches: event-driven replay of AgentX and kvlab traces, a 12–23% oracle write gap, and a real 4-bit HIP/CUDA data path.">
   <meta name="author" content="John Subba">
   <meta name="last-modified" content="2026-12-15">
-  <link rel="canonical" href="https://www.iceman404.com/project-html-files/kv-budget">
+  <link rel="canonical" href="https://www.iceman404.com/kv-budget">
 
   <!-- Favicons / manifest -->
-  <link rel="apple-touch-icon" sizes="180x180" href="../images/favicon/apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="images/favicon/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="images/favicon/favicon-16x16.png">
   <link rel="manifest" href="/site.webmanifest">
 
   <!-- Social sharing -->
   <meta property="og:type" content="article">
-  <meta property="og:url" content="https://www.iceman404.com/project-html-files/kv-budget">
+  <meta property="og:url" content="https://www.iceman404.com/kv-budget">
   <meta property="og:title" content="KV Budget — Every KV block you cache wears out a road">
   <meta property="og:description" content="A write-endurance policy study for agentic KV caches. Real traces, event-driven concurrency, an oracle gap, and a 4-bit HIP/CUDA data path.">
   <meta property="og:image" content="https://www.iceman404.com/og/kv-budget.jpg">
@@ -55,7 +55,7 @@
     },
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": "https://www.iceman404.com/project-html-files/kv-budget"
+      "@id": "https://www.iceman404.com/kv-budget"
     },
     "image": "https://www.iceman404.com/og/kv-budget.jpg",
     "about": ["KV cache", "SSD endurance", "Agentic serving", "HIP", "CUDA", "Systems research"],
@@ -330,7 +330,7 @@
     .footer-copy{width:100%;font-size:11.5px;color:var(--text-dim);opacity:.75;border-top:1px solid var(--line);padding-top:17px}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
   </style>
-  <script defer src="../js/site-common.js?v=2"></script>
+  <script defer src="js/site-common.js?v=2"></script>
 </head>
 <body>
   <div class="background-grid"></div>
@@ -372,7 +372,7 @@
 
         <div class="hero-actions">
           <a class="btn primary" href="#results">Jump to the results</a>
-          <a class="btn" href="../assets/kv-budget/kv-budget-brief.pdf" download>One-page brief <span class="kbd">PDF</span></a>
+          <a class="btn" href="assets/kv-budget/kv-budget-brief.pdf" download>One-page brief <span class="kbd">PDF</span></a>
           <a class="btn" href="#artifacts">Code &amp; artifacts</a>
         </div>
 
@@ -640,8 +640,8 @@
 
           <figure>
             <div class="figure-card">
-              <img class="chart-dark" src="../assets/kv-budget/kvlab96-event-200gb-dark.png" alt="kvlab 96-session event replay at 200 GB: hit rate, writes, and p90 TTFT by policy. Admission matches write-through while budgeted loses hit rate and raises p90." width="1564" height="688" loading="lazy" decoding="async">
-              <img class="chart-light" src="../assets/kv-budget/kvlab96-event-200gb-light.png" alt="kvlab 96-session event replay at 200 GB: hit rate, writes, and p90 TTFT by policy. Admission matches write-through while budgeted loses hit rate and raises p90." width="1564" height="688" loading="lazy" decoding="async">
+              <img class="chart-dark" src="assets/kv-budget/kvlab96-event-200gb-dark.png" alt="kvlab 96-session event replay at 200 GB: hit rate, writes, and p90 TTFT by policy. Admission matches write-through while budgeted loses hit rate and raises p90." width="1564" height="688" loading="lazy" decoding="async">
+              <img class="chart-light" src="assets/kv-budget/kvlab96-event-200gb-light.png" alt="kvlab 96-session event replay at 200 GB: hit rate, writes, and p90 TTFT by policy. Admission matches write-through while budgeted loses hit rate and raises p90." width="1564" height="688" loading="lazy" decoding="async">
             </div>
             <figcaption><strong>kvlab.</strong> Admission keeps write-through’s hit rate and p90 while cutting writes; first-come budgeting cuts writes by losing hit rate and raising p90 tail latency.</figcaption>
           </figure>
@@ -687,8 +687,8 @@
 
           <figure>
             <div class="figure-card">
-              <img class="chart-dark" src="../assets/kv-budget/agentx96-event-200gb-dark.png" alt="AgentX 96-session event replay at 200 GB: write-through and admission have high hit rate and similar p90 TTFT; budgeted drops to 38 percent hit rate with an 8,203 second p90." width="1564" height="688" loading="lazy" decoding="async">
-              <img class="chart-light" src="../assets/kv-budget/agentx96-event-200gb-light.png" alt="AgentX 96-session event replay at 200 GB: write-through and admission have high hit rate and similar p90 TTFT; budgeted drops to 38 percent hit rate with an 8,203 second p90." width="1564" height="688" loading="lazy" decoding="async">
+              <img class="chart-dark" src="assets/kv-budget/agentx96-event-200gb-dark.png" alt="AgentX 96-session event replay at 200 GB: write-through and admission have high hit rate and similar p90 TTFT; budgeted drops to 38 percent hit rate with an 8,203 second p90." width="1564" height="688" loading="lazy" decoding="async">
+              <img class="chart-light" src="assets/kv-budget/agentx96-event-200gb-light.png" alt="AgentX 96-session event replay at 200 GB: write-through and admission have high hit rate and similar p90 TTFT; budgeted drops to 38 percent hit rate with an 8,203 second p90." width="1564" height="688" loading="lazy" decoding="async">
             </div>
             <figcaption><strong>AgentX.</strong> The same structure holds under a different workload: admission tracks the persist-everything baseline, and the first-come budget policy trades away too much service quality.</figcaption>
           </figure>
@@ -862,7 +862,7 @@
               The prototype repository is currently private; email me for access to the code, traces, or raw CSVs.
             </p>
             <div class="hero-actions">
-              <a class="btn primary" href="../assets/kv-budget/kv-budget-brief.pdf" download><i class="fas fa-file-pdf" aria-hidden="true"></i> Download one-page brief</a>
+              <a class="btn primary" href="assets/kv-budget/kv-budget-brief.pdf" download><i class="fas fa-file-pdf" aria-hidden="true"></i> Download one-page brief</a>
               <a class="btn" href="mailto:johnsubba404@gmail.com?subject=KV%20Budget%20prototype%20access"><i class="fas fa-envelope" aria-hidden="true"></i> Request code access</a>
               <a class="btn" href="https://github.com/iceman404" target="_blank" rel="noopener noreferrer"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
             </div>
