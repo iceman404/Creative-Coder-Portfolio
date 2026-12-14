@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script>(function(){try{var t=localStorage.getItem('iceman404-theme');document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+  <script>(function(){try{var t=localStorage.getItem('iceman404-theme');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
   <title>KV Budget — Every KV block you cache wears out a road | John Subba</title>
   <meta name="description" content="KV Budget is a write-endurance policy study for agentic KV caches: event-driven replay of AgentX and kvlab traces, a 12–23% oracle write gap, and a real 4-bit HIP/CUDA data path.">
   <meta name="author" content="John Subba">
@@ -228,6 +228,7 @@
     .card-icon{width:29px;height:29px;flex:none;border-radius:8px;background:rgba(var(--accent-rgb),.12);border:1px solid var(--line);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:12px}
     .card h3{margin-bottom:0;font-size:16px}
     .card p{font-size:14px;line-height:1.65;margin-bottom:0}
+    .card.wide{grid-column:1/-1}
     @media(max-width:680px){.card-grid{grid-template-columns:1fr}}
 
     .flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1.15fr);gap:9px;align-items:stretch;margin:27px 0 15px}
@@ -348,7 +349,7 @@
         <li><a href="/webgpu-labs">WebGPU Labs</a></li>
         <li><a href="/contacts">Contact</a></li>
         <li><a href="/resume/John-Resume.pdf" class="nav-resume" download>R&#233;sum&#233;</a></li>
-        <li><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch theme"><i class="fas fa-sun" aria-hidden="true"></i></button></li>
+        <li><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch theme"><i class="fas fa-moon" aria-hidden="true"></i></button></li>
       </ul>
     </div>
   </nav>
@@ -416,7 +417,7 @@
             <ul>
               <li><strong>Method:</strong> an event-driven C++ simulator replays public AgentX and kvlab traces and makes cache decisions when a turn starts inside a 96-session concurrency loop.</li>
               <li><strong>Result:</strong> admission is the best simple policy; first-come daily budgeting is badly dominated; a perfect oracle saves 12–23% of writes at the same hit rate.</li>
-              <li><strong>Artifact:</strong> a real HIP + CUDA 4-bit KV pack/unpack data path with CPU-reference validation, plus a laptop-only Qwen4 grounding run.</li>
+              <li><strong>Artifact:</strong> a real HIP + CUDA 4-bit KV pack/unpack data path with CPU-reference validation.</li>
               <li><strong>Next:</strong> a value-aware allocator and a CDNA/vLLM/UMBP validation. No MI300X measurement is claimed yet.</li>
             </ul>
           </div>
@@ -783,17 +784,6 @@
             </div>
             <div class="card">
               <div class="card-head">
-                <span class="card-icon" aria-hidden="true"><i class="fas fa-cube"></i></span>
-                <h3>Qwen4 grounding</h3>
-              </div>
-              <p>
-                llama.cpp on the 780M measured a q8 KV cache at ~13&nbsp;KB/token and a 503k-context run at 37.5&nbsp;t/s
-                prefill / 8.1&nbsp;t/s decode with an exact needle. That grounds the bytes/token constant and the
-                engram-on-SSD path; it is kept separate from the Kimi-K3/AgentX constant.
-              </p>
-            </div>
-            <div class="card">
-              <div class="card-head">
                 <span class="card-icon" aria-hidden="true"><i class="fas fa-code"></i></span>
                 <h3>HIP + CUDA kernel</h3>
               </div>
@@ -803,7 +793,7 @@
                 for the cold tier, not attention or GEMM.
               </p>
             </div>
-            <div class="card">
+            <div class="card wide">
               <div class="card-head">
                 <span class="card-icon" aria-hidden="true"><i class="fas fa-flask"></i></span>
                 <h3>Small and testable</h3>
